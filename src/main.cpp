@@ -1,6 +1,11 @@
 #include <iostream>
 #include <string>
 #include <chrono>
+#include <iostream>
+#include <string>
+#include <chrono>
+#include <fstream>
+
 using namespace std;
 using namespace chrono;
 
@@ -714,7 +719,8 @@ void compareStructures() {
          << (reservationTree.search(id) ? "Found" : "Not Found") << '\n';
 }
 
-void benchmarkOne(int n) {
+void benchmarkOne(int n, ofstream& csvFile) {
+
     static Array testArray;
     testArray.count = 0;
 
@@ -865,6 +871,19 @@ void benchmarkOne(int n) {
     cout << "AVL," << n << ',' << treeBuild << ','
          << MIXED_OPERATIONS << ',' << treeOps << ','
          << (n * sizeof(TreeNode)) / 1024.0 << '\n';
+        if (csvFile.is_open()) {
+        csvFile << "Array," << n << ',' << arrayBuild << ','
+                << MIXED_OPERATIONS << ',' << arrayOps << ','
+                << (n * sizeof(Reservation)) / 1024.0 << '\n';
+
+        csvFile << "LinkedList," << n << ',' << listBuild << ','
+                << MIXED_OPERATIONS << ',' << listOps << ','
+                << (n * sizeof(ListNode)) / 1024.0 << '\n';
+
+        csvFile << "AVL," << n << ',' << treeBuild << ','
+                << MIXED_OPERATIONS << ',' << treeOps << ','
+                << (n * sizeof(TreeNode)) / 1024.0 << '\n';
+    }
 
     cout << "Memory is an estimate; string allocations "
          << "and allocator overhead are excluded.\n";
@@ -873,14 +892,32 @@ void benchmarkOne(int n) {
 void runBenchmarks() {
     cout << "\n===== PERFORMANCE BENCHMARKS =====\n";
 
-    cout << "Results are printed as CSV-formatted rows "
-         << "for copying into a .csv file.\n";
+    ofstream csvFile("benchmarks/benchmark_results.csv");
+    string savedPath = "benchmarks/benchmark_results.csv";
+    if (!csvFile.is_open()) {
+        csvFile.open("../benchmarks/benchmark_results.csv");
+        savedPath = "../benchmarks/benchmark_results.csv";
+    }
 
-    benchmarkOne(10000);
-    benchmarkOne(25000);
-    benchmarkOne(50000);
-    benchmarkOne(100000);
+    if (csvFile.is_open()) {
+        csvFile << "Structure,Records,Build_us,MixedOps,OperationTime_us,EstimatedMemory_KB\n";
+    }
+
+    benchmarkOne(10000, csvFile);
+    benchmarkOne(25000, csvFile);
+    benchmarkOne(50000, csvFile);
+    benchmarkOne(100000, csvFile);
+
+    if (csvFile.is_open()) {
+        csvFile.close();
+        cout << "\nCSV log successfully exported to: " << savedPath << '\n';
+    } else {
+        cout << "\nWarning: Could not open benchmarks/benchmark_results.csv for writing.\n";
+    }
 }
+
+
+
 
 int main() {
     int choice;
