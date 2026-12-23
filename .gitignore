@@ -1,11 +1,15 @@
-# Compiled executable files
+# Compiled executable and object files
 *.exe
 *.out
 *.o
+*.obj
+*.pdb
 
 # Visual Studio Code settings
 .vscode/
 
-# Temporary files
+# Temporary and OS files
 *.tmp
 *.log
+.DS_Store
+Thumbs.db
